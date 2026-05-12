@@ -2,9 +2,8 @@ package config
 
 import (
 	"log"
-	"os"
 
-	"github.com/joho/godotenv"
+	"github.com/spf13/viper"
 )
 
 type Config struct {
@@ -20,21 +19,26 @@ type Config struct {
 }
 
 func LoadConfig() *Config {
-	err := godotenv.Load()
+	// Optional .env loading for local development
+	viper.SetConfigFile(".env")
 
+	err := viper.ReadInConfig()
 	if err != nil {
-		log.Fatal("Error loading .env file")
+		log.Println("No .env file found, using environment variables")
 	}
 
-	return &Config{
-		AppEnv: os.Getenv("APP_ENV"),
-		Port:   os.Getenv("PORT"),
+	// Read environment variables
+	viper.AutomaticEnv()
 
-		DBHost:     os.Getenv("DB_HOST"),
-		DBPort:     os.Getenv("DB_PORT"),
-		DBUser:     os.Getenv("DB_USER"),
-		DBPassword: os.Getenv("DB_PASSWORD"),
-		DBName:     os.Getenv("DB_NAME"),
-		DBSSLMode:  os.Getenv("DB_SSLMODE"),
+	return &Config{
+		AppEnv: viper.GetString("APP_ENV"),
+		Port:   viper.GetString("PORT"),
+
+		DBHost:     viper.GetString("DB_HOST"),
+		DBPort:     viper.GetString("DB_PORT"),
+		DBUser:     viper.GetString("DB_USER"),
+		DBPassword: viper.GetString("DB_PASSWORD"),
+		DBName:     viper.GetString("DB_NAME"),
+		DBSSLMode:  viper.GetString("DB_SSLMODE"),
 	}
 }
